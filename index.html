@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campionato di Burraco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --feltro:#0E5C3A;--feltro-scuro:#083d27;--feltro-piu-scuro:#062c1c;
+    --carta:#F6F1E4;--carta-bordo:#e3dac3;--inchiostro:#211f18;--inchiostro-tenue:#6f6a58;
+    --rosso:#b23a2e;--oro:#c9a227;--oro-chiaro:#ecd078;--argento:#b7b3a6;--bronzo:#bd8b54;
+    --verde-testo:#eef1e3;--verde-tenue:#a9c2b1;
+    --ombra:0 14px 40px rgba(0,0,0,.28);--raggio:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;color:var(--verde-testo);
+    background:radial-gradient(120% 80% at 50% -10%,#14784c 0%,var(--feltro) 35%,var(--feltro-scuro) 75%,var(--feltro-piu-scuro) 100%);
+    background-attachment:fixed;min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:28px 18px 80px;}
+
+  header.testata{text-align:center;margin-bottom:26px;}
+  .occhiello{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--verde-tenue);font-weight:600;margin-bottom:10px;}
+  .titolo{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(2rem,7vw,3.1rem);line-height:1.02;color:#fff;letter-spacing:-.01em;margin:0;border:none;background:transparent;text-align:center;width:100%;}
+  .titolo:focus{outline:2px dashed var(--oro-chiaro);outline-offset:6px;border-radius:6px;}
+  .montepremi{margin-top:12px;font-size:.9rem;color:var(--verde-tenue);}
+  .montepremi input{width:90px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:4px 8px;font-family:inherit;text-align:right;}
+  .seme-fila{display:flex;justify-content:center;gap:10px;margin-top:14px;font-size:1.05rem;}
+  .seme-fila .nero{color:#0c0c0c;}.seme-fila .rosso{color:var(--rosso);}
+  .seme-fila span{background:var(--carta);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.25);}
+
+  .pannello{background:var(--carta);color:var(--inchiostro);border-radius:var(--raggio);box-shadow:var(--ombra);padding:22px;margin-bottom:22px;border:1px solid var(--carta-bordo);}
+  .pannello h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.3rem;margin:0 0 4px;color:var(--inchiostro);}
+  .pannello .sotto{font-size:.86rem;color:var(--inchiostro-tenue);margin:0 0 16px;}
+  .intestazione-pannello{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+
+  .cerca{width:100%;padding:10px 12px;border:1px solid var(--carta-bordo);border-radius:9px;margin-bottom:14px;font-family:inherit;font-size:.95rem;}
+  .cerca:focus{outline:2px solid var(--feltro);border-color:var(--feltro);}
+
+  .classifica{display:flex;flex-direction:column;gap:10px;}
+  .riga{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;background:#fff;border:1px solid var(--carta-bordo);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden;animation:entra .3s ease both;}
+  .riga::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--carta-bordo);}
+  .riga.oro::before{background:var(--oro);}.riga.argento::before{background:var(--argento);}.riga.bronzo::before{background:var(--bronzo);}
+  .rango{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#f1ead7;color:var(--inchiostro);border:1px solid var(--carta-bordo);}
+  .riga.oro .rango{background:linear-gradient(160deg,var(--oro-chiaro),var(--oro));color:#3b2f06;border-color:var(--oro);}
+  .riga.argento .rango{background:#e9e7df;color:#4a4a44;}
+  .riga.bronzo .rango{background:#eccfad;color:#5e3c1c;}
+  .nome{font-weight:600;font-size:1rem;line-height:1.2;}
+  .nome small{font-weight:400;color:var(--inchiostro-tenue);}
+  .meta{font-size:.76rem;color:var(--inchiostro-tenue);margin-top:3px;}
+  .corona{color:var(--oro);margin-left:6px;}
+  .metriche{display:flex;gap:16px;text-align:right;}
+  .m-vp .num{font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;}
+  .m-mp .num{font-weight:600;font-size:1rem;font-variant-numeric:tabular-nums;color:var(--inchiostro-tenue);}
+  .m-mp .num.pos{color:#1c7a4b;}.m-mp .num.neg{color:var(--rosso);}
+  .metriche .lab{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--inchiostro-tenue);}
+
+  .vuoto{text-align:center;color:var(--inchiostro-tenue);padding:24px 10px;}
+  .vuoto .grande{font-size:1.8rem;margin-bottom:6px;}
+
+  label.campo{display:block;font-size:.74rem;font-weight:600;color:var(--inchiostro-tenue);text-transform:uppercase;letter-spacing:.07em;margin:0 0 6px;}
+  input[type=text],input[type=date],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--carta-bordo);border-radius:9px;background:#fff;color:var(--inchiostro);font-family:inherit;font-size:1rem;}
+  input:focus,select:focus{outline:2px solid var(--feltro);outline-offset:1px;border-color:var(--feltro);}
+  input[type=number]{font-variant-numeric:tabular-nums;}
+
+  .coppia{display:grid;grid-template-columns:1fr 1fr 78px 92px 34px;gap:8px;align-items:end;margin-bottom:10px;}
+  .btn-x{height:42px;border:1px solid var(--carta-bordo);background:#fff;border-radius:9px;color:var(--rosso);font-size:1.2rem;cursor:pointer;line-height:1;}
+  .btn-x:hover{background:#fbeae8;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;transition:transform .08s ease,filter .15s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primario{background:var(--feltro);color:#fff;}.btn-primario:hover{filter:brightness(1.08);}
+  .btn-fantasma{background:transparent;border:1px solid var(--carta-bordo);color:var(--inchiostro);}.btn-fantasma:hover{background:#f1ead7;}
+  .azioni{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+
+  .aggiungi-gioc{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:14px;}
+  .conta-gioc{font-size:.8rem;color:var(--inchiostro-tenue);font-weight:500;}
+  .lista-gioc{max-height:230px;overflow:auto;border:1px solid var(--carta-bordo);border-radius:10px;}
+  .gioc-riga{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #efe8d4;font-size:.92rem;}
+  .gioc-riga:last-child{border-bottom:none;}
+  .gioc-riga button{border:none;background:transparent;color:var(--rosso);cursor:pointer;font-size:1.05rem;}
+
+  .serata-reg{border:1px solid var(--carta-bordo);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;}
+  .serata-reg .top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .serata-reg .data{font-weight:600;}
+  .serata-reg .dettagli{font-size:.82rem;color:var(--inchiostro-tenue);margin-top:6px;line-height:1.7;}
+  .link-elimina{border:none;background:transparent;color:var(--rosso);font-size:.82rem;cursor:pointer;text-decoration:underline;padding:0;}
+
+  .strumenti{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+  .strumenti .btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;}
+  .strumenti .btn:hover{background:rgba(255,255,255,.16);}
+  .pie{text-align:center;font-size:.78rem;color:var(--verde-tenue);margin-top:26px;line-height:1.7;}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--inchiostro);color:#fff;padding:12px 20px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;box-shadow:var(--ombra);}
+  .toast.mostra{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @keyframes entra{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+  @media (max-width:540px){
+    .coppia{grid-template-columns:1fr 1fr;}
+    .coppia .c-vp,.coppia .c-mp{grid-row:2;}
+    .coppia .btn-x{grid-row:2;width:42px;justify-self:end;}
+    .aggiungi-gioc{grid-template-columns:1fr 1fr;}
+    .aggiungi-gioc .btn{grid-column:1/3;}
+    .metriche{gap:12px;}
+  }
+  @media print{body{background:#fff;color:#000;}.no-stampa{display:none!important;}.pannello{box-shadow:none;border:1px solid #ccc;}.riga{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="testata">
+    <div class="occhiello">Campionato a coppie variabili</div>
+    <input class="titolo" id="titolo" value="Torneo di Burraco" aria-label="Titolo del campionato" spellcheck="false">
+    <div class="montepremi">Montepremi € <input type="text" id="montepremi" inputmode="decimal" value="170,00" aria-label="Montepremi"></div>
+    <div class="seme-fila" aria-hidden="true"><span class="nero">&spades;</span><span class="rosso">&hearts;</span><span class="rosso">&diams;</span><span class="nero">&clubs;</span></div>
+  </header>
+
+  <section class="pannello">
+    <div class="intestazione-pannello"><h2>Classifica generale</h2><span class="conta-gioc" id="contaSerate"></span></div>
+    <p class="sotto">Ordinata per V.P. totale; a parità conta l'M.P. (margine). Si aggiorna da sola.</p>
+    <input type="text" class="cerca" id="cerca" placeholder="Cerca un giocatore…" aria-label="Cerca">
+    <div class="classifica" id="classifica"></div>
+  </section>
+
+  <section class="pannello no-stampa">
+    <div class="intestazione-pannello"><h2>Giocatori</h2><span class="conta-gioc" id="contaGioc"></span></div>
+    <p class="sotto">L'elenco è già caricato. Aggiungine altri solo se entrano nuove persone nel campionato.</p>
+    <div class="aggiungi-gioc">
+      <input type="text" id="nuovoCog" placeholder="Cognome" aria-label="Cognome">
+      <input type="text" id="nuovoNom" placeholder="Nome" aria-label="Nome">
+      <button class="btn btn-primario" id="btnAggGioc">Aggiungi</button>
+    </div>
+    <div class="lista-gioc" id="listaGioc"></div>
+  </section>
+
+  <section class="pannello no-stampa">
+    <h2>Compagni di gioco</h2>
+    <p class="sotto">Scegli un giocatore: vedi con chi ha fatto coppia e quante volte. Le serate passate sono ricostruite dai punteggi; quelle nuove sono esatte.</p>
+    <select id="selCompagni" aria-label="Scegli giocatore"></select>
+    <div id="risCompagni" style="margin-top:14px;"></div>
+  </section>
+
+  <section class="pannello no-stampa">
+    <h2>Registra una serata</h2>
+    <p class="sotto">Per ogni coppia inserisci V.P. e M.P. della serata: vengono assegnati a entrambi i compagni.</p>
+    <div style="margin-bottom:14px;"><label class="campo" for="dataSerata">Data della serata</label><input type="date" id="dataSerata"></div>
+    <div id="coppie"></div>
+    <div class="azioni">
+      <button class="btn btn-fantasma" id="btnAggCoppia">+ Aggiungi coppia</button>
+      <button class="btn btn-primario" id="btnSalvaSerata">Salva serata</button>
+    </div>
+  </section>
+
+  <section class="pannello no-stampa" id="boxSerate" style="display:none;">
+    <h2>Serate registrate</h2>
+    <p class="sotto">Storico. Puoi eliminare una serata se serve correggere: la classifica si ricalcola.</p>
+    <div id="listaSerate"></div>
+  </section>
+
+  <div class="strumenti no-stampa" style="margin-bottom:10px;">
+    <label class="conta-gioc" style="color:var(--verde-tenue);display:flex;align-items:center;gap:8px;">Giocatori per immagine:
+      <select id="perPagina" style="width:auto;padding:8px 10px;">
+        <option value="25">25 per pagina</option>
+        <option value="15">15 per pagina (più nitida)</option>
+        <option value="10">10 per pagina (la più nitida)</option>
+        <option value="0">Tutti in una</option>
+      </select>
+    </label>
+  </div>
+  <div class="strumenti no-stampa">
+    <button class="btn" id="btnImmagine">Immagine per WhatsApp</button>
+    <button class="btn" id="btnCopia">Copia testo</button>
+    <button class="btn" id="btnStampa">Stampa / PDF</button>
+    <button class="btn" id="btnEsporta">Salva backup</button>
+    <button class="btn" id="btnImporta">Carica backup</button>
+    <input type="file" id="fileImporta" accept="application/json" style="display:none;">
+  </div>
+
+  <p class="pie no-stampa">I dati restano su questo dispositivo e browser. Usa <strong>Salva backup</strong> per non perderli e per spostarli da PC a telefono.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="datiIniziali" type="application/json">{"titolo": "Torneo di Burraco", "montepremi": "170,00", "giocatori": [{"id": "p1", "cognome": "AGRO'", "nome": "ANGELA"}, {"id": "p2", "cognome": "ALAIMO", "nome": "GAETANO"}, {"id": "p3", "cognome": "ALAIMO", "nome": "GIOVANNI"}, {"id": "p4", "cognome": "AMATO", "nome": "GERLANDO"}, {"id": "p5", "cognome": "AMODIO", "nome": "ROSA"}, {"id": "p6", "cognome": "AUTOLITANO", "nome": "ENZO"}, {"id": "p7", "cognome": "AVERNA", "nome": "ROSALBA"}, {"id": "p8", "cognome": "BRUCCULERI", "nome": "GIUSEPPA"}, {"id": "p9", "cognome": "BUTTICE'", "nome": "SILVIA"}, {"id": "p10", "cognome": "CALANDRA", "nome": "LAURA"}, {"id": "p11", "cognome": "CATANIA", "nome": "CALOGERO"}, {"id": "p12", "cognome": "CATANIA", "nome": "GIUSEPPINA"}, {"id": "p13", "cognome": "COMIGNANO", "nome": "GIUSEPPE"}, {"id": "p14", "cognome": "D'ALEO", "nome": "MARIA"}, {"id": "p15", "cognome": "D'ANNA", "nome": "GIOVANNA"}, {"id": "p16", "cognome": "DI GLORIA", "nome": "CONCETTA"}, {"id": "p17", "cognome": "DI GLORIA", "nome": "FRANCESCA"}, {"id": "p18", "cognome": "DI NOLFO", "nome": "STELLA"}, {"id": "p19", "cognome": "ERRORE", "nome": "GIORGIA"}, {"id": "p20", "cognome": "FANTAUZZO", "nome": "EMILIA"}, {"id": "p21", "cognome": "FENECH", "nome": "CARMELO"}, {"id": "p22", "cognome": "GIANNO", "nome": "ANGELA"}, {"id": "p23", "cognome": "GIBILARO", "nome": "GAETANA"}, {"id": "p24", "cognome": "GIULIANA", "nome": "ROSA"}, {"id": "p25", "cognome": "GIULIANA", "nome": "LUISA"}, {"id": "p26", "cognome": "GUARNERI", "nome": "CARMELINA"}, {"id": "p27", "cognome": "INGUANTA", "nome": "MARIA"}, {"id": "p28", "cognome": "IPPOLITO", "nome": "GIUSEPPE"}, {"id": "p29", "cognome": "LA FRANCA", "nome": "ROSA"}, {"id": "p30", "cognome": "LA RUSSA", "nome": "ANGELA"}, {"id": "p31", "cognome": "MALTESE", "nome": "ROSALBA"}, {"id": "p32", "cognome": "MARINO", "nome": "PATRIZIA"}, {"id": "p33", "cognome": "MARRA", "nome": "GIUSEPPA"}, {"id": "p34", "cognome": "MATRAXIA", "nome": "AUSILIA"}, {"id": "p35", "cognome": "MICCICHE'", "nome": "ANGELO"}, {"id": "p36", "cognome": "MINNELLA", "nome": "ITALO"}, {"id": "p37", "cognome": "MONTANA LAMPO", "nome": "ANNA"}, {"id": "p38", "cognome": "NOCERA", "nome": "GIOVANNA"}, {"id": "p39", "cognome": "PALILLO", "nome": "ANGELO"}, {"id": "p40", "cognome": "PASSARELLO", "nome": "ROSALDA"}, {"id": "p41", "cognome": "PERRICONE", "nome": "CARMELA"}, {"id": "p42", "cognome": "PETRALITO", "nome": "MARIA CONCETTA"}, {"id": "p43", "cognome": "PRINCIPATO", "nome": "TERESA"}, {"id": "p44", "cognome": "PUMA", "nome": "MARIA PIA"}, {"id": "p45", "cognome": "ROCCAFORTE", "nome": "ANTONINA"}, {"id": "p46", "cognome": "ROMANO", "nome": "CALOGERO"}, {"id": "p47", "cognome": "SALEMI", "nome": "MARIA"}, {"id": "p48", "cognome": "SCICOLONE", "nome": "TERESA"}, {"id": "p49", "cognome": "SCIFO", "nome": "ROSY"}, {"id": "p50", "cognome": "SORESI", "nome": "MARIE"}], "serate": [{"id": "s1", "data": "2026-06-03", "voci": [{"g": "p1", "vp": 20.0, "mp": -1990.0}, {"g": "p2", "vp": 34.0, "mp": 840.0}, {"g": "p3", "vp": 27.0, "mp": -585.0}, {"g": "p4", "vp": 37.0, "mp": 1270.0}, {"g": "p5", "vp": 23.0, "mp": -1395.0}, {"g": "p6", "vp": 36.0, "mp": 1230.0}, {"g": "p7", "vp": 42.0, "mp": 2240.0}, {"g": "p8", "vp": 20.0, "mp": -2125.0}, {"g": "p9", "vp": 38.0, "mp": 1675.0}, {"g": "p10", "vp": 23.0, "mp": -1395.0}, {"g": "p11", "vp": 36.0, "mp": 1230.0}, {"g": "p12", "vp": 27.0, "mp": -615.0}, {"g": "p13", "vp": 27.0, "mp": -585.0}, {"g": "p14", "vp": 27.0, "mp": -510.0}, {"g": "p15", "vp": 27.0, "mp": -615.0}, {"g": "p16", "vp": 33.0, "mp": 670.0}, {"g": "p17", "vp": 20.0, "mp": -2125.0}, {"g": "p18", "vp": 33.0, "mp": 515.0}, {"g": "p20", "vp": 42.0, "mp": 2475.0}, {"g": "p21", "vp": 38.0, "mp": 1675.0}, {"g": "p22", "vp": 29.0, "mp": -85.0}, {"g": "p24", "vp": 28.0, "mp": -325.0}, {"g": "p26", "vp": 33.0, "mp": 515.0}, {"g": "p29", "vp": 30.0, "mp": 80.0}, {"g": "p31", "vp": 30.0, "mp": -70.0}, {"g": "p32", "vp": 25.0, "mp": -1070.0}, {"g": "p33", "vp": 20.0, "mp": -1990.0}, {"g": "p34", "vp": 27.0, "mp": -510.0}, {"g": "p35", "vp": 43.0, "mp": 2590.0}, {"g": "p36", "vp": 34.0, "mp": 840.0}, {"g": "p37", "vp": 30.0, "mp": 3755.0}, {"g": "p38", "vp": 29.0, "mp": -85.0}, {"g": "p39", "vp": 25.0, "mp": -970.0}, {"g": "p40", "vp": 25.0, "mp": -1070.0}, {"g": "p41", "vp": 25.0, "mp": -970.0}, {"g": "p43", "vp": 42.0, "mp": 2475.0}, {"g": "p44", "vp": 28.0, "mp": -325.0}, {"g": "p45", "vp": 30.0, "mp": -70.0}, {"g": "p46", "vp": 42.0, "mp": 2240.0}, {"g": "p49", "vp": 43.0, "mp": 2590.0}, {"g": "p50", "vp": 11.0, "mp": -3485.0}], "coppie": [["p1", "p33"], ["p2", "p36"], ["p3", "p13"], ["p5", "p10"], ["p6", "p11"], ["p7", "p46"], ["p8", "p17"], ["p9", "p21"], ["p12", "p15"], ["p14", "p34"], ["p18", "p26"], ["p20", "p43"], ["p22", "p38"], ["p24", "p44"], ["p31", "p45"], ["p32", "p40"], ["p35", "p49"], ["p39", "p41"]]}, {"id": "s2", "data": "2026-06-05", "voci": [{"g": "p2", "vp": 19.0, "mp": -4440.0}, {"g": "p3", "vp": 42.0, "mp": 400.0}, {"g": "p4", "vp": 27.0, "mp": -2655.0}, {"g": "p6", "vp": 62.0, "mp": 4385.0}, {"g": "p8", "vp": 55.0, "mp": 3110.0}, {"g": "p9", "vp": 52.0, "mp": 2430.0}, {"g": "p10", "vp": 38.0, "mp": -300.0}, {"g": "p11", "vp": 62.0, "mp": 4385.0}, {"g": "p13", "vp": 42.0, "mp": 400.0}, {"g": "p16", "vp": 48.0, "mp": 1655.0}, {"g": "p17", "vp": 55.0, "mp": 3110.0}, {"g": "p18", "vp": 27.0, "mp": -2655.0}, {"g": "p20", "vp": 57.0, "mp": 3410.0}, {"g": "p21", "vp": 52.0, "mp": 2430.0}, {"g": "p22", "vp": 36.0, "mp": -985.0}, {"g": "p24", "vp": 27.0, "mp": -2510.0}, {"g": "p25", "vp": 31.0, "mp": -1880.0}, {"g": "p31", "vp": 33.0, "mp": -1255.0}, {"g": "p32", "vp": 33.0, "mp": -1365.0}, {"g": "p36", "vp": 19.0, "mp": -4440.0}, {"g": "p37", "vp": 38.0, "mp": -300.0}, {"g": "p38", "vp": 36.0, "mp": -985.0}, {"g": "p39", "vp": 48.0, "mp": 1655.0}, {"g": "p40", "vp": 33.0, "mp": -1365.0}, {"g": "p43", "vp": 57.0, "mp": 3410.0}, {"g": "p44", "vp": 27.0, "mp": -2510.0}, {"g": "p45", "vp": 33.0, "mp": -1255.0}, {"g": "p50", "vp": 31.0, "mp": -1880.0}], "coppie": [["p2", "p36"], ["p3", "p13"], ["p4", "p18"], ["p6", "p11"], ["p8", "p17"], ["p9", "p21"], ["p10", "p37"], ["p16", "p39"], ["p20", "p43"], ["p22", "p38"], ["p24", "p44"], ["p25", "p50"], ["p31", "p45"], ["p32", "p40"]]}, {"id": "s3", "data": "2026-06-07", "voci": [{"g": "p3", "vp": 37.0, "mp": 1210.0}, {"g": "p6", "vp": 28.0, "mp": -275.0}, {"g": "p11", "vp": 28.0, "mp": -275.0}, {"g": "p20", "vp": 26.0, "mp": -760.0}, {"g": "p22", "vp": 29.0, "mp": -140.0}, {"g": "p23", "vp": 29.0, "mp": -140.0}, {"g": "p24", "vp": 18.0, "mp": -2290.0}, {"g": "p25", "vp": 39.0, "mp": 1805.0}, {"g": "p29", "vp": 22.0, "mp": -1525.0}, {"g": "p31", "vp": 37.0, "mp": 1210.0}, {"g": "p35", "vp": 41.0, "mp": 1975.0}, {"g": "p37", "vp": 22.0, "mp": -1525.0}, {"g": "p39", "vp": 39.0, "mp": 1805.0}, {"g": "p43", "vp": 26.0, "mp": -760.0}, {"g": "p44", "vp": 18.0, "mp": -2290.0}, {"g": "p49", "vp": 41.0, "mp": 1975.0}], "coppie": [["p3", "p31"], ["p6", "p11"], ["p20", "p43"], ["p22", "p23"], ["p24", "p44"], ["p25", "p39"], ["p29", "p37"], ["p35", "p49"]]}, {"id": "s4", "data": "2026-06-10", "voci": [{"g": "p1", "vp": 31.0, "mp": 200.0}, {"g": "p3", "vp": 33.0, "mp": 555.0}, {"g": "p4", "vp": 13.0, "mp": -3430.0}, {"g": "p5", "vp": 33.0, "mp": 475.0}, {"g": "p6", "vp": 40.0, "mp": 2350.0}, {"g": "p7", "vp": 29.0, "mp": -275.0}, {"g": "p8", "vp": 29.0, "mp": -25.0}, {"g": "p9", "vp": 34.0, "mp": 995.0}, {"g": "p10", "vp": 31.0, "mp": 40.0}, {"g": "p11", "vp": 40.0, "mp": 2350.0}, {"g": "p13", "vp": 33.0, "mp": 555.0}, {"g": "p14", "vp": 38.0, "mp": 1460.0}, {"g": "p15", "vp": 35.0, "mp": 940.0}, {"g": "p16", "vp": 33.0, "mp": 475.0}, {"g": "p17", "vp": 29.0, "mp": -25.0}, {"g": "p18", "vp": 13.0, "mp": -3430.0}, {"g": "p19", "vp": 27.0, "mp": -695.0}, {"g": "p20", "vp": 51.0, "mp": 4325.0}, {"g": "p21", "vp": 34.0, "mp": 995.0}, {"g": "p22", "vp": 31.0, "mp": 85.0}, {"g": "p24", "vp": 33.0, "mp": 705.0}, {"g": "p27", "vp": 33.0, "mp": 555.0}, {"g": "p28", "vp": 33.0, "mp": 555.0}, {"g": "p30", "vp": 21.0, "mp": -1675.0}, {"g": "p31", "vp": 35.0, "mp": 940.0}, {"g": "p32", "vp": 36.0, "mp": 1130.0}, {"g": "p33", "vp": 31.0, "mp": 200.0}, {"g": "p34", "vp": 21.0, "mp": -1675.0}, {"g": "p35", "vp": 31.0, "mp": 200.0}, {"g": "p36", "vp": 19.0, "mp": -2455.0}, {"g": "p37", "vp": 38.0, "mp": 1460.0}, {"g": "p38", "vp": 31.0, "mp": 85.0}, {"g": "p39", "vp": 19.0, "mp": -2455.0}, {"g": "p40", "vp": 36.0, "mp": 1130.0}, {"g": "p42", "vp": 31.0, "mp": 40.0}, {"g": "p43", "vp": 51.0, "mp": 4325.0}, {"g": "p44", "vp": 33.0, "mp": 705.0}, {"g": "p46", "vp": 29.0, "mp": -275.0}, {"g": "p47", "vp": 24.0, "mp": -1170.0}, {"g": "p48", "vp": 33.0, "mp": 605.0}, {"g": "p49", "vp": 31.0, "mp": 200.0}, {"g": "p50", "vp": 14.0, "mp": -3380.0}], "coppie": [["p1", "p33"], ["p35", "p49"], ["p3", "p13"], ["p27", "p28"], ["p4", "p18"], ["p5", "p16"], ["p6", "p11"], ["p7", "p46"], ["p8", "p17"], ["p9", "p21"], ["p10", "p42"], ["p14", "p37"], ["p15", "p31"], ["p20", "p43"], ["p22", "p38"], ["p24", "p44"], ["p30", "p34"], ["p32", "p40"], ["p36", "p39"]]}, {"id": "s5", "data": "2026-06-12", "voci": [{"g": "p4", "vp": 40.0, "mp": 2155.0}, {"g": "p6", "vp": 36.0, "mp": 1150.0}, {"g": "p9", "vp": 27.0, "mp": -590.0}, {"g": "p10", "vp": 16.0, "mp": -2915.0}, {"g": "p15", "vp": 27.0, "mp": -405.0}, {"g": "p18", "vp": 29.0, "mp": -130.0}, {"g": "p21", "vp": 27.0, "mp": -590.0}, {"g": "p24", "vp": 36.0, "mp": 1150.0}, {"g": "p26", "vp": 29.0, "mp": -130.0}, {"g": "p27", "vp": 16.0, "mp": -2915.0}, {"g": "p28", "vp": 33.0, "mp": 405.0}, {"g": "p31", "vp": 14.0, "mp": -3360.0}, {"g": "p32", "vp": 41.0, "mp": 2325.0}, {"g": "p35", "vp": 40.0, "mp": 2015.0}, {"g": "p36", "vp": 40.0, "mp": 2155.0}, {"g": "p37", "vp": 33.0, "mp": 515.0}, {"g": "p38", "vp": 24.0, "mp": -1165.0}, {"g": "p40", "vp": 41.0, "mp": 2325.0}, {"g": "p42", "vp": 33.0, "mp": 405.0}, {"g": "p45", "vp": 14.0, "mp": -3360.0}, {"g": "p49", "vp": 40.0, "mp": 2015.0}, {"g": "p50", "vp": 27.0, "mp": -405.0}], "coppie": [["p4", "p36"], ["p6", "p24"], ["p9", "p21"], ["p10", "p27"], ["p15", "p50"], ["p18", "p26"], ["p28", "p42"], ["p31", "p45"], ["p32", "p40"], ["p35", "p49"]]}, {"id": "s6", "data": "2026-06-14", "voci": [{"g": "p4", "vp": 55.0, "mp": 5030.0}, {"g": "p5", "vp": 16.0, "mp": -2940.0}, {"g": "p6", "vp": 43.0, "mp": 2620.0}, {"g": "p8", "vp": 30.0, "mp": -70.0}, {"g": "p9", "vp": 29.0, "mp": -325.0}, {"g": "p10", "vp": 30.0, "mp": -65.0}, {"g": "p11", "vp": 43.0, "mp": 2620.0}, {"g": "p15", "vp": 30.0, "mp": 75.0}, {"g": "p16", "vp": 22.0, "mp": -1535.0}, {"g": "p17", "vp": 30.0, "mp": -70.0}, {"g": "p18", "vp": 55.0, "mp": 5030.0}, {"g": "p21", "vp": 29.0, "mp": -325.0}, {"g": "p22", "vp": 31.0, "mp": 195.0}, {"g": "p23", "vp": 31.0, "mp": 195.0}, {"g": "p24", "vp": 36.0, "mp": 1235.0}, {"g": "p25", "vp": 18.0, "mp": -2545.0}, {"g": "p27", "vp": 25.0, "mp": -730.0}, {"g": "p28", "vp": 25.0, "mp": -730.0}, {"g": "p29", "vp": 16.0, "mp": -2940.0}, {"g": "p31", "vp": 32.0, "mp": 315.0}, {"g": "p32", "vp": 22.0, "mp": -1535.0}, {"g": "p35", "vp": 28.0, "mp": -590.0}, {"g": "p36", "vp": 36.0, "mp": 1410.0}, {"g": "p37", "vp": 36.0, "mp": 1410.0}, {"g": "p38", "vp": 30.0, "mp": 75.0}, {"g": "p39", "vp": 18.0, "mp": -2545.0}, {"g": "p42", "vp": 30.0, "mp": -65.0}, {"g": "p44", "vp": 36.0, "mp": 1235.0}, {"g": "p45", "vp": 32.0, "mp": 315.0}, {"g": "p49", "vp": 28.0, "mp": -590.0}, {"g": "p50", "vp": 19.0, "mp": -2080.0}], "coppie": [["p4", "p18"], ["p5", "p29"], ["p6", "p11"], ["p8", "p17"], ["p9", "p21"], ["p10", "p42"], ["p15", "p38"], ["p16", "p32"], ["p22", "p23"], ["p24", "p44"], ["p25", "p39"], ["p27", "p28"], ["p31", "p45"], ["p35", "p49"], ["p36", "p37"]]}, {"id": "s7", "data": "2026-06-17", "voci": [{"g": "p1", "vp": 24.0, "mp": -1345.0}, {"g": "p4", "vp": 37.0, "mp": 1535.0}, {"g": "p6", "vp": 24.0, "mp": -1025.0}, {"g": "p7", "vp": 29.0, "mp": -150.0}, {"g": "p8", "vp": 39.0, "mp": 1760.0}, {"g": "p9", "vp": 37.0, "mp": 1535.0}, {"g": "p10", "vp": 16.0, "mp": -3035.0}, {"g": "p11", "vp": 24.0, "mp": -1025.0}, {"g": "p12", "vp": 31.0, "mp": 240.0}, {"g": "p13", "vp": 38.0, "mp": 1395.0}, {"g": "p15", "vp": 31.0, "mp": 240.0}, {"g": "p17", "vp": 39.0, "mp": 1760.0}, {"g": "p18", "vp": 26.0, "mp": -785.0}, {"g": "p21", "vp": 37.0, "mp": 1535.0}, {"g": "p22", "vp": 29.0, "mp": -160.0}, {"g": "p24", "vp": 29.0, "mp": -160.0}, {"g": "p26", "vp": 26.0, "mp": -785.0}, {"g": "p29", "vp": 40.0, "mp": 2195.0}, {"g": "p31", "vp": 16.0, "mp": -3035.0}, {"g": "p33", "vp": 24.0, "mp": -1345.0}, {"g": "p34", "vp": 28.0, "mp": -280.0}, {"g": "p35", "vp": 38.0, "mp": 1600.0}, {"g": "p36", "vp": 26.0, "mp": -880.0}, {"g": "p37", "vp": 40.0, "mp": 2195.0}, {"g": "p38", "vp": 29.0, "mp": -160.0}, {"g": "p39", "vp": 28.0, "mp": -280.0}, {"g": "p40", "vp": 22.0, "mp": 1775.0}, {"g": "p41", "vp": 22.0, "mp": 1775.0}, {"g": "p43", "vp": 38.0, "mp": 1395.0}, {"g": "p44", "vp": 29.0, "mp": -160.0}, {"g": "p46", "vp": 29.0, "mp": -150.0}, {"g": "p49", "vp": 38.0, "mp": 1600.0}, {"g": "p50", "vp": 27.0, "mp": -530.0}], "coppie": [["p1", "p33"], ["p9", "p21"], ["p6", "p11"], ["p7", "p46"], ["p8", "p17"], ["p10", "p31"], ["p12", "p15"], ["p13", "p43"], ["p18", "p26"], ["p22", "p38"], ["p24", "p44"], ["p29", "p37"], ["p34", "p39"], ["p35", "p49"], ["p40", "p41"]]}]}</script>
+<script>
+(function(){
+  "use strict";
+  var CHIAVE = "campionatoBurraco_v3";
+  var stato = {titolo:"Torneo di Burraco", montepremi:"", giocatori:[], serate:[], modificheCompagni:{}};
+
+  function datiIniziali(){
+    try{ return JSON.parse(document.getElementById("datiIniziali").textContent); }
+    catch(e){ return {titolo:"Torneo di Burraco",montepremi:"",giocatori:[],serate:[]}; }
+  }
+  function carica(){
+    try{
+      var raw = localStorage.getItem(CHIAVE);
+      if(raw){ stato = JSON.parse(raw); normalizza(); return; }
+    }catch(e){}
+    stato = datiIniziali(); normalizza(); salva();
+  }
+  function normalizza(){
+    if(!stato.modificheCompagni || typeof stato.modificheCompagni!=="object") stato.modificheCompagni={};
+    if(!Array.isArray(stato.giocatori)) stato.giocatori=[];
+    if(!Array.isArray(stato.serate)) stato.serate=[];
+  }
+  function chiaveCoppia(a,b){ return a<b ? a+"|"+b : b+"|"+a; }
+  function salva(){ try{ localStorage.setItem(CHIAVE, JSON.stringify(stato)); }catch(e){} }
+  function id(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  var $ = function(s){ return document.querySelector(s); };
+
+  function nomeDi(pid){ var g=stato.giocatori.find(function(x){return x.id===pid;}); return g? (g.cognome+(g.nome?" "+g.nome:"")) : "?"; }
+
+  function totali(){
+    var m={};
+    stato.giocatori.forEach(function(g){ m[g.id]={id:g.id,nome:g.cognome+(g.nome?" "+g.nome:""),vp:0,mp:0,serate:0}; });
+    stato.serate.forEach(function(s){
+      var visti={};
+      (s.voci||[]).forEach(function(v){
+        if(m[v.g]){ m[v.g].vp+=Number(v.vp)||0; m[v.g].mp+=Number(v.mp)||0; visti[v.g]=true; }
+      });
+      Object.keys(visti).forEach(function(pid){ if(m[pid]) m[pid].serate+=1; });
+    });
+    var arr=Object.keys(m).map(function(k){return m[k];});
+    arr.sort(function(a,b){ return b.vp-a.vp || b.mp-a.mp || a.nome.localeCompare(b.nome); });
+    return arr;
+  }
+
+  function renderClassifica(){
+    var box=$("#classifica");
+    if(stato.giocatori.length===0){ box.innerHTML='<div class="vuoto"><div class="grande">&spades; &hearts;</div>Aggiungi i giocatori per cominciare.</div>'; return; }
+    var giocate=stato.serate.length;
+    if(giocate===0){ box.innerHTML='<div class="vuoto"><div class="grande">&diams; &clubs;</div>Nessuna serata registrata. La classifica apparirà appena salvi la prima.</div>'; return; }
+    var filtro=($("#cerca").value||"").trim().toLowerCase();
+    var t=totali();
+    var html="";
+    t.forEach(function(g,i){
+      if(filtro && g.nome.toLowerCase().indexOf(filtro)<0) return;
+      var cls=i===0?"oro":i===1?"argento":i===2?"bronzo":"";
+      var media=g.serate>0?(g.vp/g.serate).toFixed(1):"0";
+      var corona=i===0?' <span class="corona" title="In testa">&#9819;</span>':'';
+      var mpcls=g.mp>0?"pos":g.mp<0?"neg":"";
+      var mpseg=(g.mp>0?"+":"")+g.mp;
+      html+='<div class="riga '+cls+'"><div class="rango">'+(i+1)+'</div>'
+        +'<div><div class="nome">'+esc(g.nome)+corona+'</div><div class="meta">'+g.serate+' serate · media '+media+' V.P.</div></div>'
+        +'<div class="metriche"><div class="m-vp"><div class="num">'+g.vp+'</div><div class="lab">V.P.</div></div>'
+        +'<div class="m-mp"><div class="num '+mpcls+'">'+mpseg+'</div><div class="lab">M.P.</div></div></div></div>';
+    });
+    box.innerHTML = html || '<div class="vuoto">Nessun giocatore trovato.</div>';
+    $("#contaSerate").textContent = giocate+(giocate===1?" serata":" serate");
+  }
+
+  function renderGiocatori(){
+    var box=$("#listaGioc");
+    $("#contaGioc").textContent = stato.giocatori.length+" iscritti";
+    var ord=stato.giocatori.slice().sort(function(a,b){ return (a.cognome+a.nome).localeCompare(b.cognome+b.nome); });
+    box.innerHTML = ord.map(function(g){
+      return '<div class="gioc-riga"><span>'+esc(g.cognome)+' <small style="color:var(--inchiostro-tenue)">'+esc(g.nome)+'</small></span>'
+        +'<button data-rm="'+g.id+'" title="Rimuovi" aria-label="Rimuovi">&times;</button></div>';
+    }).join("");
+    box.querySelectorAll("button[data-rm]").forEach(function(b){ b.onclick=function(){ rimuoviGiocatore(b.getAttribute("data-rm")); }; });
+  }
+
+  function opzioniGioc(sel){
+    var ord=stato.giocatori.slice().sort(function(a,b){ return (a.cognome+a.nome).localeCompare(b.cognome+b.nome); });
+    var o='<option value="">— giocatore —</option>';
+    ord.forEach(function(g){ o+='<option value="'+g.id+'"'+(g.id===sel?' selected':'')+'>'+esc(g.cognome+(g.nome?" "+g.nome:""))+'</option>'; });
+    return o;
+  }
+  function nuovaRigaCoppia(a,b,vp,mp){
+    var div=document.createElement("div"); div.className="coppia";
+    div.innerHTML='<div><label class="campo">Giocatore</label><select class="selA">'+opzioniGioc(a)+'</select></div>'
+      +'<div><label class="campo">Compagno</label><select class="selB">'+opzioniGioc(b)+'</select></div>'
+      +'<div class="c-vp"><label class="campo">V.P.</label><input type="number" class="inVp" inputmode="numeric" placeholder="0" value="'+(vp!=null?vp:"")+'"></div>'
+      +'<div class="c-mp"><label class="campo">M.P.</label><input type="number" class="inMp" inputmode="numeric" placeholder="0" value="'+(mp!=null?mp:"")+'"></div>'
+      +'<button class="btn-x" title="Togli coppia" aria-label="Togli coppia">&times;</button>';
+    div.querySelector(".btn-x").onclick=function(){ div.remove(); if($("#coppie").children.length===0) aggiungiCoppia(); };
+    return div;
+  }
+  function aggiungiCoppia(a,b,vp,mp){ $("#coppie").appendChild(nuovaRigaCoppia(a,b,vp,mp)); }
+  function rifaiSelectCoppie(){
+    var righe=Array.prototype.map.call($("#coppie").children,function(r){
+      return {a:r.querySelector(".selA").value,b:r.querySelector(".selB").value,vp:r.querySelector(".inVp").value,mp:r.querySelector(".inMp").value};
+    });
+    $("#coppie").innerHTML="";
+    if(righe.length===0){ aggiungiCoppia(); return; }
+    righe.forEach(function(r){ aggiungiCoppia(r.a,r.b,r.vp===""?null:r.vp,r.mp===""?null:r.mp); });
+  }
+
+  function renderSerate(){
+    var box=$("#boxSerate"), lista=$("#listaSerate");
+    if(stato.serate.length===0){ box.style.display="none"; return; }
+    box.style.display="block";
+    var ord=stato.serate.slice().sort(function(a,b){ return (b.data||"").localeCompare(a.data||""); });
+    lista.innerHTML=ord.map(function(s){
+      // raggruppa per (vp,mp) per mostrare le coppie
+      var gruppi={};
+      (s.voci||[]).forEach(function(v){ var k=v.vp+"|"+v.mp; (gruppi[k]=gruppi[k]||[]).push(v); });
+      var righe=Object.keys(gruppi).map(function(k){
+        var arr=gruppi[k]; var nomi=arr.map(function(v){return esc(nomeDi(v.g));}).join(" &amp; ");
+        var mp=arr[0].mp; var mpseg=(mp>0?"+":"")+mp;
+        return nomi+' — V.P. <strong>'+arr[0].vp+'</strong> · M.P. '+mpseg;
+      }).join("<br>");
+      return '<div class="serata-reg"><div class="top"><span class="data">'+formattaData(s.data)+'</span>'
+        +'<button class="link-elimina" data-rms="'+s.id+'">Elimina</button></div><div class="dettagli">'+righe+'</div></div>';
+    }).join("");
+    lista.querySelectorAll("button[data-rms]").forEach(function(b){ b.onclick=function(){ eliminaSerata(b.getAttribute("data-rms")); }; });
+  }
+
+  function render(){ renderClassifica(); renderGiocatori(); renderSerate(); renderCompagni(); }
+
+  function popolaSelCompagni(){
+    var sel=$("#selCompagni");
+    var prec=sel.value;
+    var ord=stato.giocatori.slice().sort(function(a,b){ return (a.cognome+a.nome).localeCompare(b.cognome+b.nome); });
+    sel.innerHTML='<option value="">— scegli un giocatore —</option>'+ord.map(function(g){
+      return '<option value="'+g.id+'">'+esc(g.cognome+(g.nome?" "+g.nome:""))+'</option>';
+    }).join("");
+    if(prec) sel.value=prec;
+  }
+  function contaBase(pid){
+    var conta={};
+    stato.serate.forEach(function(s){
+      (s.coppie||[]).forEach(function(c){
+        var altro=c[0]===pid?c[1]:c[1]===pid?c[0]:null;
+        if(altro) conta[altro]=(conta[altro]||0)+1;
+      });
+    });
+    return conta;
+  }
+  function contaEffettiva(pid){
+    var base=contaBase(pid);
+    // applica le correzioni manuali (valore assoluto)
+    Object.keys(stato.modificheCompagni).forEach(function(k){
+      var parti=k.split("|");
+      var altro = parti[0]===pid?parti[1] : parti[1]===pid?parti[0] : null;
+      if(altro) base[altro]=stato.modificheCompagni[k];
+    });
+    return base;
+  }
+  function renderCompagni(){
+    popolaSelCompagni();
+    var pid=$("#selCompagni").value, box=$("#risCompagni");
+    if(!pid){ box.innerHTML='<div class="meta" style="color:var(--inchiostro-tenue)">Nessun giocatore selezionato.</div>'; return; }
+    var conta=contaEffettiva(pid);
+    var lista=Object.keys(conta).map(function(k){ return {id:k,n:conta[k]}; })
+      .filter(function(x){ return x.n>0; })
+      .sort(function(a,b){ return b.n-a.n || nomeDi(a.id).localeCompare(nomeDi(b.id)); });
+    var totVolte=lista.reduce(function(a,x){return a+x.n;},0);
+    var corrette={}; Object.keys(stato.modificheCompagni).forEach(function(k){ var p=k.split("|"); if(p[0]===pid)corrette[p[1]]=1; if(p[1]===pid)corrette[p[0]]=1; });
+
+    var html='<div class="meta" style="margin-bottom:10px">'+lista.length+' compagni diversi · '+totVolte+' serate in coppia <span style="color:var(--inchiostro-tenue)">(modifica i numeri se devi correggere)</span></div>';
+    html+='<div class="lista-gioc">';
+    html+= lista.length? lista.map(function(x){
+      var seg=corrette[x.id]?' <span style="color:var(--oro);font-size:.72rem">corretto</span>':'';
+      return '<div class="gioc-riga"><span>'+esc(nomeDi(x.id))+seg+'</span>'
+        +'<input type="number" min="0" class="modnum" data-altro="'+x.id+'" value="'+x.n+'" style="width:64px;padding:5px 8px;text-align:center;"></div>';
+    }).join("") : '<div class="gioc-riga"><span class="meta" style="color:var(--inchiostro-tenue)">Nessuna coppia registrata.</span></div>';
+    html+='</div>';
+    // aggiungi/correggi un compagno specifico
+    var altri=stato.giocatori.filter(function(g){return g.id!==pid;}).sort(function(a,b){return (a.cognome+a.nome).localeCompare(b.cognome+b.nome);});
+    html+='<div style="display:grid;grid-template-columns:1fr 70px auto;gap:8px;margin-top:12px;align-items:center;">'
+      +'<select id="aggCompSel"><option value="">— aggiungi/correggi un compagno —</option>'
+      + altri.map(function(g){return '<option value="'+g.id+'">'+esc(g.cognome+(g.nome?" "+g.nome:""))+'</option>';}).join("")
+      +'</select>'
+      +'<input type="number" min="0" id="aggCompN" value="1" style="text-align:center;padding:8px;">'
+      +'<button class="btn btn-fantasma" id="aggCompBtn" style="padding:9px 14px;">Imposta</button></div>';
+    box.innerHTML=html;
+
+    box.querySelectorAll(".modnum").forEach(function(inp){
+      inp.addEventListener("change",function(){
+        var n=parseInt(inp.value,10); if(isNaN(n)||n<0)n=0;
+        impostaCoppia(pid, inp.getAttribute("data-altro"), n);
+      });
+    });
+    $("#aggCompBtn").onclick=function(){
+      var altro=$("#aggCompSel").value; if(!altro){ toast("Scegli un compagno."); return; }
+      var n=parseInt($("#aggCompN").value,10); if(isNaN(n)||n<0)n=0;
+      impostaCoppia(pid, altro, n);
+    };
+  }
+  function impostaCoppia(a,b,n){
+    var k=chiaveCoppia(a,b);
+    // se il valore corregge esattamente quello calcolato dalle serate, togli l'override per pulizia
+    var base=contaBase(a)[b]||0;
+    if(n===base) delete stato.modificheCompagni[k];
+    else stato.modificheCompagni[k]=n;
+    salva(); renderCompagni();
+    toast("Conteggio aggiornato.");
+  }
+
+  function aggiungiGiocatore(){
+    var c=$("#nuovoCog").value.trim(), n=$("#nuovoNom").value.trim();
+    if(!c){ toast("Inserisci almeno il cognome."); return; }
+    var doppio=stato.giocatori.some(function(g){ return (g.cognome+" "+g.nome).toLowerCase()===(c+" "+n).toLowerCase(); });
+    if(doppio){ toast("Questo giocatore c'è già."); return; }
+    stato.giocatori.push({id:id(),cognome:c.toUpperCase(),nome:n.toUpperCase()});
+    $("#nuovoCog").value=""; $("#nuovoNom").value="";
+    salva(); render(); rifaiSelectCoppie(); $("#nuovoCog").focus();
+  }
+  function rimuoviGiocatore(pid){
+    var usato=stato.serate.some(function(s){ return (s.voci||[]).some(function(v){ return v.g===pid; }); });
+    if(usato){ if(!confirm("Questo giocatore ha già punti registrati. Rimuoverlo cancellerà i suoi punteggi. Procedere?")) return; }
+    stato.giocatori=stato.giocatori.filter(function(g){ return g.id!==pid; });
+    stato.serate.forEach(function(s){
+      s.voci=(s.voci||[]).filter(function(v){ return v.g!==pid; });
+      s.coppie=(s.coppie||[]).filter(function(c){ return c[0]!==pid && c[1]!==pid; });
+    });
+    stato.serate=stato.serate.filter(function(s){ return (s.voci||[]).length>0; });
+    Object.keys(stato.modificheCompagni).forEach(function(k){ var p=k.split("|"); if(p[0]===pid||p[1]===pid) delete stato.modificheCompagni[k]; });
+    salva(); render(); rifaiSelectCoppie();
+  }
+
+  function salvaSerata(){
+    var data=$("#dataSerata").value;
+    if(!data){ toast("Scegli la data della serata."); return; }
+    var voci=[], coppie=[], err=null, usati={};
+    Array.prototype.forEach.call($("#coppie").children,function(r){
+      var a=r.querySelector(".selA").value,b=r.querySelector(".selB").value;
+      var vp=r.querySelector(".inVp").value,mp=r.querySelector(".inMp").value;
+      if(!a&&!b&&vp===""&&mp==="") return;
+      if(!a||!b){ err="Ogni coppia deve avere due giocatori."; return; }
+      if(a===b){ err="Una coppia non può avere lo stesso giocatore due volte."; return; }
+      if(vp===""||isNaN(Number(vp))){ err="Inserisci i V.P. di ogni coppia."; return; }
+      if(mp===""||isNaN(Number(mp))){ err="Inserisci gli M.P. di ogni coppia."; return; }
+      if(usati[a]||usati[b]){ err="Un giocatore compare in due coppie nella stessa serata."; return; }
+      usati[a]=usati[b]=true;
+      voci.push({g:a,vp:Number(vp),mp:Number(mp)});
+      voci.push({g:b,vp:Number(vp),mp:Number(mp)});
+      coppie.push([a,b]);
+    });
+    if(err){ toast(err); return; }
+    if(voci.length===0){ toast("Aggiungi almeno una coppia."); return; }
+    stato.serate.push({id:id(),data:data,voci:voci,coppie:coppie});
+    salva(); render();
+    $("#coppie").innerHTML=""; aggiungiCoppia();
+    toast("Serata salvata.");
+    $("#classifica").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function eliminaSerata(sid){
+    if(!confirm("Eliminare questa serata? La classifica verrà ricalcolata.")) return;
+    stato.serate=stato.serate.filter(function(s){ return s.id!==sid; });
+    salva(); render();
+  }
+
+  function copiaClassifica(){
+    var t=totali().filter(function(g){return g.serate>0;});
+    if(t.length===0){ toast("Niente da copiare ancora."); return; }
+    var maxNome=Math.max.apply(null,t.map(function(g){return g.nome.length;}));
+    var righe=t.map(function(g,i){
+      var pos=String(i+1).padStart(2," ");
+      var nm=g.nome.padEnd(maxNome," ");
+      var vp=String(g.vp).padStart(4," ");
+      var mp=(g.mp>0?"+":"")+g.mp;
+      return pos+". "+nm+"  "+vp+"  ("+mp+")";
+    });
+    var testo="🏆 *"+stato.titolo+"*\n_"+stato.serate.length+" serate · classifica per V.P._\n\n```\n"+righe.join("\n")+"\n```";
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(testo).then(function(){toast("Testo copiato: incollalo su WhatsApp.");},function(){fallbackCopia(testo);}); }
+    else fallbackCopia(testo);
+  }
+  function fallbackCopia(testo){ var ta=document.createElement("textarea"); ta.value=testo; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");toast("Testo copiato.");}catch(e){toast("Copia non riuscita.");} ta.remove(); }
+
+  function rettArrotondato(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function generaImmagine(){
+    var t=totali().filter(function(g){return g.serate>0;});
+    if(t.length===0){ toast("Nessuna classifica da generare."); return; }
+    var perPag=parseInt($("#perPagina").value,10)||0;
+    var pagine=[];
+    if(perPag<=0){ pagine=[t]; }
+    else { for(var i=0;i<t.length;i+=perPag) pagine.push(t.slice(i,i+perPag)); }
+
+    function disegnaPagina(rows, offset, pNo, pTot, cb){
+      var S=2, W=620, pad=24, rowH=52, gap=9, headH=148, footH=44;
+      var H=headH + rows.length*(rowH+gap) + footH;
+      var cv=document.createElement("canvas"); cv.width=W*S; cv.height=H*S;
+      var ctx=cv.getContext("2d"); ctx.scale(S,S);
+      var g=ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,"#14784c"); g.addColorStop(.4,"#0E5C3A"); g.addColorStop(1,"#062c1c");
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      ctx.textAlign="center"; ctx.fillStyle="#a9c2b1"; ctx.font="600 12px Inter, sans-serif";
+      ctx.fillText("CAMPIONATO A COPPIE VARIABILI", W/2, 38);
+      ctx.fillStyle="#ffffff"; ctx.font="600 36px Fraunces, serif";
+      ctx.fillText(stato.titolo, W/2, 80);
+      ctx.fillStyle="#a9c2b1"; ctx.font="400 14px Inter, sans-serif";
+      var oggi=new Date(); var dd=("0"+oggi.getDate()).slice(-2)+"/"+("0"+(oggi.getMonth()+1)).slice(-2)+"/"+oggi.getFullYear();
+      var sott=stato.serate.length+" serate · aggiornata al "+dd + (pTot>1?"   ·   pagina "+pNo+"/"+pTot:"");
+      ctx.fillText(sott, W/2, 106);
+      var semi=["\u2660","\u2665","\u2666","\u2663"], sc=["#0c0c0c","#b23a2e","#b23a2e","#0c0c0c"];
+      var sx=W/2-30; for(var k=0;k<4;k++){ ctx.fillStyle="#F6F1E4"; ctx.beginPath(); ctx.arc(sx+k*20,130,8,0,7); ctx.fill(); ctx.fillStyle=sc[k]; ctx.font="14px Inter, sans-serif"; ctx.fillText(semi[k],sx+k*20,135); }
+      var y=headH;
+      rows.forEach(function(p,j){
+        var pos=offset+j; var oro=pos===0,arg=pos===1,bro=pos===2;
+        ctx.fillStyle="#ffffff"; rettArrotondato(ctx,pad,y,W-2*pad,rowH,11); ctx.fill();
+        var barra=oro?"#c9a227":arg?"#b7b3a6":bro?"#bd8b54":"#e3dac3";
+        ctx.fillStyle=barra; ctx.fillRect(pad,y+5,4,rowH-10);
+        var bx=pad+16, by=y+rowH/2;
+        ctx.fillStyle=oro?"#c9a227":arg?"#e9e7df":bro?"#eccfad":"#f1ead7";
+        rettArrotondato(ctx,bx,by-16,32,32,8); ctx.fill();
+        ctx.fillStyle=oro?"#3b2f06":arg?"#4a4a44":bro?"#5e3c1c":"#211f18";
+        ctx.font="600 18px Fraunces, serif"; ctx.textAlign="center"; ctx.fillText(String(pos+1), bx+16, by+6);
+        ctx.textAlign="left"; ctx.fillStyle="#211f18"; ctx.font="600 17px Inter, sans-serif";
+        var nome=p.nome; if(nome.length>24) nome=nome.slice(0,23)+"…";
+        ctx.fillText(nome, bx+44, by-1);
+        ctx.fillStyle="#6f6a58"; ctx.font="400 11px Inter, sans-serif";
+        ctx.fillText(p.serate+" serate · media "+(p.vp/p.serate).toFixed(1)+" V.P.", bx+44, by+15);
+        ctx.textAlign="right"; ctx.fillStyle="#211f18"; ctx.font="700 23px Inter, sans-serif";
+        ctx.fillText(String(p.vp), W-pad-80, by+2);
+        ctx.fillStyle="#6f6a58"; ctx.font="600 10px Inter, sans-serif"; ctx.fillText("V.P.", W-pad-80, by+16);
+        ctx.fillStyle=p.mp>0?"#1c7a4b":p.mp<0?"#b23a2e":"#6f6a58"; ctx.font="600 14px Inter, sans-serif";
+        ctx.fillText((p.mp>0?"+":"")+p.mp, W-pad-16, by+2);
+        ctx.fillStyle="#6f6a58"; ctx.font="600 10px Inter, sans-serif"; ctx.fillText("M.P.", W-pad-16, by+16);
+        y+=rowH+gap;
+      });
+      ctx.textAlign="center"; ctx.fillStyle="#7fa593"; ctx.font="400 11px Inter, sans-serif";
+      ctx.fillText("Classifica per V.P. totale · spareggio a M.P.", W/2, y+20);
+      cv.toBlob(function(blob){ cb(blob); }, "image/png");
+    }
+
+    function scarica(blob, nome){ var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+    function lavora(){
+      var offset=0, n=pagine.length;
+      pagine.forEach(function(rows, idx){
+        var off=offset; offset+=rows.length;
+        setTimeout(function(){
+          disegnaPagina(rows, off, idx+1, n, function(blob){
+            scarica(blob, n>1 ? ("classifica-burraco-"+(idx+1)+"di"+n+".png") : "classifica-burraco.png");
+            if(idx===n-1) toast(n>1 ? (n+" immagini salvate.") : "Immagine salvata.");
+          });
+        }, idx*700);
+      });
+    }
+    if(document.fonts&&document.fonts.ready){ Promise.all([document.fonts.load("600 36px Fraunces"),document.fonts.load("700 23px Inter"),document.fonts.load("600 17px Inter")]).then(lavora).catch(lavora); }
+    else lavora();
+  }
+  function esporta(){ var blob=new Blob([JSON.stringify(stato,null,2)],{type:"application/json"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download="campionato-burraco-backup.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast("Backup scaricato."); }
+  function importa(file){ var r=new FileReader(); r.onload=function(){ try{ var d=JSON.parse(r.result); if(!d||!Array.isArray(d.giocatori)) throw 0; if(!confirm("Caricare questo backup? Sostituirà i dati attuali su questo dispositivo.")) return; stato={titolo:d.titolo||"Torneo di Burraco",montepremi:d.montepremi||"",giocatori:d.giocatori||[],serate:d.serate||[],modificheCompagni:d.modificheCompagni||{}}; normalizza(); $("#titolo").value=stato.titolo; $("#montepremi").value=stato.montepremi; salva(); render(); rifaiSelectCoppie(); toast("Backup caricato."); }catch(e){ toast("File non valido."); } }; r.readAsText(file); }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function formattaData(d){ if(!d) return "Serata"; var p=d.split("-"); if(p.length!==3) return d; return p[2]+"/"+p[1]+"/"+p[0]; }
+  var tTimer; function toast(msg){ var el=$("#toast"); el.textContent=msg; el.classList.add("mostra"); clearTimeout(tTimer); tTimer=setTimeout(function(){el.classList.remove("mostra");},2600); }
+
+  carica();
+  $("#titolo").value=stato.titolo||"Torneo di Burraco";
+  $("#montepremi").value=stato.montepremi||"";
+  $("#dataSerata").value=new Date().toISOString().slice(0,10);
+  aggiungiCoppia();
+  render();
+
+  $("#titolo").addEventListener("input",function(){ stato.titolo=this.value.trim()||"Torneo di Burraco"; salva(); });
+  $("#montepremi").addEventListener("input",function(){ stato.montepremi=this.value.trim(); salva(); });
+  $("#cerca").addEventListener("input",renderClassifica);
+  $("#selCompagni").addEventListener("change",renderCompagni);
+  $("#btnAggGioc").onclick=aggiungiGiocatore;
+  $("#nuovoNom").addEventListener("keydown",function(e){ if(e.key==="Enter") aggiungiGiocatore(); });
+  $("#btnAggCoppia").onclick=function(){ aggiungiCoppia(); };
+  $("#btnSalvaSerata").onclick=salvaSerata;
+  $("#btnImmagine").onclick=generaImmagine;
+  $("#btnCopia").onclick=copiaClassifica;
+  $("#btnStampa").onclick=function(){ window.print(); };
+  $("#btnEsporta").onclick=esporta;
+  $("#btnImporta").onclick=function(){ $("#fileImporta").click(); };
+  $("#fileImporta").addEventListener("change",function(){ if(this.files[0]) importa(this.files[0]); this.value=""; });
+})();
+</script>
+</body>
+</html>
